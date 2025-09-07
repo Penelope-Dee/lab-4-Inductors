@@ -1,0 +1,57 @@
+// ESP32 Back EMF Detector with Plotter and LED Output
+// Pins
+const int emfPin = 35;    // Analog pin for voltage divider
+const int buttonPin = 16; // Pin for the button (optional software debounce)
+const int ledPin = 2;     // Built-in LED (or use an external one)
+
+// Variables
+int emfValue = 0;
+bool lastButtonState = HIGH; // Assuming pull-up resistor
+bool ledState = LOW;
+unsigned long lastDebounceTime = 0;
+unsigned long debounceDelay = 50; // ms
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buttonPin, INPUT_PULLUP); // Use ESP32's internal pull-up resistor
+  digitalWrite(ledPin, LOW);
+}
+
+void loop() {
+  // Read the analog value
+  emfValue = analogRead(emfPin);
+  
+  // Format output for Serial Plotter (Comment out for regular monitor use)
+  Serial.print("EMF:");
+  Serial.println(emfValue);
+
+  // Check if the value exceeds a threshold (adjust based on observations)
+  if (emfValue > 500) { // Increased threshold to filter out smaller noise
+    Serial.print("!SPIKE DETECTED! Value: ");
+    Serial.println(emfValue);
+    
+    // Blink the LED as an alarm
+    digitalWrite(ledPin, HIGH);
+    delay(100); // Short blink
+    digitalWrite(ledPin, LOW);
+  }
+
+  // Optional: Button read with debounce to manually trigger/stop motor
+  // This is useful if you want to control the motor from code instead of a physical button.
+  /*
+  bool reading = digitalRead(buttonPin);
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
+  }
+  if ((millis() - lastDebounceTime) > debounceDelay) {
+    if (reading == LOW) { // Button is pressed (LOW due to PULLUP)
+      // Code to toggle a motor driver (e.g., a transistor) would go here
+      Serial.println("Button pressed - motor toggled");
+    }
+  }
+  lastButtonState = reading;
+  */
+  
+  delay(10); // Short delay for stable ADC readings and plotter visualization
+}SS
